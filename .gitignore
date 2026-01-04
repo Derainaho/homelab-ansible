@@ -1,0 +1,16 @@
+.#*
+.DS_Store
+*.log
+*.swp
+*.swo
+
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+.retry
+
+.idea/
+.vscode/
+
