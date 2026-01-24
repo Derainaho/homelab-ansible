@@ -1,0 +1,36 @@
+---
+- name: Install Docker engine
+  apt:
+    name:
+      - docker.io
+      - docker-compose
+    state: present
+    update_cache: true
+
+- name: Create Traefik directory
+  file:
+    path: /opt/traefik
+    state: directory
+    mode: '0755'
+
+- name: Create basic Traefik docker-compose
+  copy:
+    dest: /opt/traefik/docker-compose.yml
+    content: |
+      version: "3"
+      services:
+        traefik:
+          image: traefik:v2.11
+          command:
+            - "--providers.docker=true"
+            - "--entrypoints.web.address=:80"
+          ports:
+            - "80:80"
+          volumes:
+            - /var/run/docker.sock:/var/run/docker.sock:ro
+
+- name: Start Traefik
+  community.docker.docker_compose:
+    project_src: /opt/traefik
+    state: present
+
