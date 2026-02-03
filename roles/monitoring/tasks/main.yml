@@ -1,0 +1,39 @@
+---
+- name: Install Docker engine
+  apt:
+    name:
+      - docker.io
+      - docker-compose
+    state: present
+    update_cache: true
+
+- name: Create monitoring stack directory
+  file:
+    path: /opt/monitoring
+    state: directory
+    mode: '0755'
+
+- name: Deploy docker-compose for VictoriaMetrics + Grafana + Loki
+  copy:
+    dest: /opt/monitoring/docker-compose.yml
+    content: |
+      version: "3"
+      services:
+        victoriametrics:
+          image: victoriametrics/victoria-metrics
+          ports:
+            - "8428:8428"
+        grafana:
+          image: grafana/grafana
+          ports:
+            - "3000:3000"
+        loki:
+          image: grafana/loki
+          ports:
+            - "3100:3100"
+
+- name: Start monitoring stack
+  community.docker.docker_compose:
+    project_src: /opt/monitoring
+    state: present
+
