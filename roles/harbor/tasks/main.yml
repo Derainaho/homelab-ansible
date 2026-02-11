@@ -1,0 +1,42 @@
+---
+- name: Install Docker engine
+  apt:
+    name:
+      - docker.io
+      - docker-compose
+    state: present
+    update_cache: true
+
+- name: Create Harbor directory
+  file:
+    path: /opt/harbor
+    state: directory
+    mode: '0755'
+
+- name: Download Harbor installer (placeholder)
+  get_url:
+    url: https://github.com/goharbor/harbor/releases/latest/download/harbor-online-installer.tgz
+    dest: /opt/harbor/harbor-online-installer.tgz
+    mode: '0644'
+
+- name: Extract Harbor installer
+  unarchive:
+    src: /opt/harbor/harbor-online-installer.tgz
+    dest: /opt/harbor
+    remote_src: true
+
+- name: Copy minimal harbor.yml
+  copy:
+    dest: /opt/harbor/harbor.yml
+    content: |
+      hostname: {{ inventory_hostname }}
+      http:
+        port: 80
+      harbor_admin_password: "Harbor12345"
+      data_volume: /data
+
+- name: Install Harbor (offline placeholder)
+  command: ./install.sh
+  args:
+    chdir: /opt/harbor
+
