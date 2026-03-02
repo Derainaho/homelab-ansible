@@ -1,0 +1,51 @@
+---
+- name: Homelab base configuration
+  hosts: all
+  become: true
+  vars:
+    ansible_python_interpreter: /usr/bin/python3
+  roles:
+    - role: common
+
+- name: Configure k3s control-plane
+  hosts: k3s_master
+  become: true
+  roles:
+    - role: k3s-control-plane
+
+- name: Configure k3s workers
+  hosts: k3s_workers
+  become: true
+  roles:
+    - role: k3s-worker
+
+- name: Install GitLab
+  hosts: gitlab
+  become: true
+  roles:
+    - role: gitlab
+
+- name: Install Harbor registry
+  hosts: harbor
+  become: true
+  roles:
+    - role: harbor
+
+- name: Install Jenkins
+  hosts: jenkins
+  become: true
+  roles:
+    - role: jenkins
+
+- name: Install monitoring stack (VictoriaMetrics + Grafana + Loki)
+  hosts: monitoring
+  become: true
+  roles:
+    - role: monitoring
+
+- name: Configure Traefik ingress
+  hosts: ingress
+  become: true
+  roles:
+    - role: traefik
+
